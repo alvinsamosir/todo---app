@@ -1,0 +1,36 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v5
+
+      - name: Build image
+        run: docker build -t todo-app .
+
+      - name: Tes aplikasi
+        run: |
+          docker run -d --name todo-app -p 3000:3000 todo-app
+          sleep 3
+          curl --fail http://localhost:3000 | grep "To-Do List"
+          curl --fail http://localhost:3000/pribadi | grep "To-Do List"
+
+      - name: Push image ke GHCR
+        if: github.event_name == 'push'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:latest
+          docker tag todo-app "$IMAGE"
+          docker push "$IMAGE"

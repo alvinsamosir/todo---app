@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>To-Do List</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#eef1f6;margin:0;padding:40px 16px;color:#1c2333}
+main{max-width:520px;margin:auto;background:#fff;border-radius:12px;padding:28px;box-shadow:0 4px 20px #0001}
+h1{margin:0 0 20px}form{display:flex;gap:8px}input[type=text]{flex:1;padding:10px;border:1px solid #c8cedb;border-radius:8px;font-size:15px}
+button{border:0;border-radius:8px;padding:10px 16px;background:#2f5bea;color:#fff;cursor:pointer}
+ul{list-style:none;padding:0}li{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #e6e9f0}
+li span{flex:1}li.done span{text-decoration:line-through;color:#8a92a6}li button{background:#fdecec;color:#b42318;padding:6px 10px}
+nav a{margin-right:14px;color:#2f5bea}
+</style></head><body><main>
+<nav><a href="/">Kuliah</a> <a href="/pribadi">Pribadi</a></nav><h1 id="h">To-Do List</h1>
+<form id="f"><input type="text" id="t" placeholder="Tulis tugas baru..." aria-label="Tugas baru" required><button>Tambah</button></form>
+<ul id="list"></ul><p id="count"></p>
+</main><script>
+const page=location.pathname==='/pribadi'?'pribadi':'kuliah';const key='todos-'+page;h.textContent='To-Do List '+(page==='pribadi'?'Pribadi':'Kuliah');
+let items=[];try{items=JSON.parse(localStorage.getItem(key))||[]}catch(e){}
+function render(){
+  list.innerHTML='';
+  items.forEach((it,i)=>{
+    const li=document.createElement('li');li.className=it.done?'done':'';
+    const c=document.createElement('input');c.type='checkbox';c.checked=it.done;c.onchange=()=>{it.done=c.checked;render()};
+    const s=document.createElement('span');s.textContent=it.text;
+    const b=document.createElement('button');b.textContent='Hapus';b.onclick=()=>{items.splice(i,1);render()};
+    li.append(c,s,b);list.append(li);
+  });
+  count.textContent=items.filter(i=>!i.done).length+' tugas belum selesai';
+  try{localStorage.setItem(key,JSON.stringify(items))}catch(e){}
+}
+f.onsubmit=e=>{e.preventDefault();const v=t.value.trim();if(v){items.push({text:v,done:false});t.value='';render()}};
+render();
+</script></body></html>
